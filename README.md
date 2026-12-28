@@ -1,47 +1,8 @@
 # Tumble Lab
 
-Tumble Lab is a first-principles 2D rigid-body physics engine written in Lua.
+Inspect circle and polygon collisions in a Lua physics sandbox. Replay a seeded simulation headlessly to compare contact points, velocities, and solver impulses.
 
-It solves circle and convex polygon contacts with sequential impulses.
-
-It exposes the same deterministic world through a LOVE sandbox and a headless runner.
-
-The 0.4 release adds continuous collision handling for one documented circle pair.
-
-## Value
-
-- Inspect contact points, velocity vectors, body counts, and solver impulses.
-- Compare free-flight motion with an analytic trajectory.
-- Rebuild recorded runs and compare every captured frame.
-- Explore seeded scenes with repeatable body placement.
-- Stress the broadphase grid with a wide swarm scene.
-- Watch a fast circle stop at a static circle target.
-- Read the engine without a framework abstraction layer.
-
-## Architecture
-
-The scenario registry creates worlds for both front ends.
-
-The LOVE sandbox renders bodies and simulation state.
-
-The headless runner prints final state and validates recordings.
-
-The engine keeps body, broadphase, collision, solver, continuous collision, and recording modules separate.
-
-~~~text
-LOVE sandbox ----+
-                  +-- scenarios -- engine world -- broadphase
-headless CLI ----+                 +-- collision and solver
-                                   +-- recorder
-~~~
-
-The broadphase uses a uniform grid. Each body occupies every cell its AABB overlaps.
-
-Candidate pairs sort by body index. This matches the original pair order.
-
-The continuous path solves a time-of-impact query before each fixed-step position update.
-
-The current pair is a dynamic circle against a static circle. The world records event order for replay tests.
+[Development plan and acceptance checks](DIRECTION.md)
 
 ## Setup
 
@@ -82,6 +43,41 @@ Velocity vectors use cyan lines.
 The swarm scene places 80 seeded bodies across a wide floor.
 
 The CCD scene fires a fast circle at a static circle. The sidebar shows continuous events for the last step.
+
+## Inspecting a simulation
+
+- Inspect contact points, velocity vectors, body counts, and solver impulses.
+- Compare free-flight motion with an analytic trajectory.
+- Rebuild recorded runs and compare every captured frame.
+- Explore seeded scenes with repeatable body placement.
+- Stress the broadphase grid with a wide swarm scene.
+- Watch a fast circle stop at a static circle target.
+- Read the engine without a framework abstraction layer.
+
+## Architecture
+
+The scenario registry creates worlds for both front ends.
+
+The LOVE sandbox renders bodies and simulation state.
+
+The headless runner prints final state and validates recordings.
+
+The engine keeps body, broadphase, collision, solver, continuous collision, and recording modules separate.
+
+~~~text
+LOVE sandbox ----+
+                  +-- scenarios -- engine world -- broadphase
+headless CLI ----+                 +-- collision and solver
+                                   +-- recorder
+~~~
+
+The broadphase uses a uniform grid. Each body occupies every cell its AABB overlaps.
+
+Candidate pairs sort by body index. This matches the original pair order.
+
+The continuous path solves a time-of-impact query before each fixed-step position update.
+
+The current pair is a dynamic circle against a static circle. The world records event order for replay tests.
 
 ## Continuous collision
 
@@ -161,10 +157,6 @@ Replay returns status 2 for a mismatch.
 Use --tolerance S for an accepted numeric difference.
 
 ## Test status
-
-Local verification passes Luacheck, Lua syntax, the headless smoke path, and a Lua spec harness.
-
-Busted is not installed in the local environment.
 
 CI runs Luacheck, Busted specs, and both headless smoke checks.
 
